@@ -1,23 +1,33 @@
 #!/bin/bash
 THEME="$HOME/.config/rofi/power-menu-style.rasi"
 
-chosen=$(printf "  Shutdown\n  Reboot\n  Lock\n󰤄  Suspend\n󰍃  Logout" |
+chosen=$(printf " Shutdown\n Reboot\n Lock\n󰤄 Suspend\n󰍃 Logout" |
   rofi -dmenu \
     -p "Power Menu" \
     -theme "$THEME" \
     -i \
     -no-custom \
-    -kb-select-1 "s" -kb-select-2 "r" -kb-select-3 "u" -kb-select-4 "l")
+    -kb-select-1 "s" \
+    -kb-select-2 "r" \
+    -kb-select-3 "l" \
+    -kb-select-4 "u" \
+    -kb-select-5 "e")
 
 case "$chosen" in
-*Shutdown) systemctl poweroff ;;
-*Reboot) systemctl reboot ;;
+*Shutdown)
+  systemctl poweroff
+  ;;
+*Reboot)
+  systemctl reboot
+  ;;
 *Lock)
-  hyprlock
+  pidof swaylock || swaylock
   ;;
 *Suspend)
+  pidof swaylock || swaylock -f
   systemctl suspend
-  hyprlock
   ;;
-*Logout) hyprctl dispatch 'hl.dsp.exit()' ;;
+*Logout)
+  hyprctl dispatch exit
+  ;;
 esac

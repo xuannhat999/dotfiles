@@ -1,23 +1,28 @@
 // -*- mode: jsonc -*-
 {
   "layer": "top",
-  "margin-top": 3,
-  "margin-bottom": 3,
-  "margin-left": 10,
-  "margin-right": 10,
-  "height": 28,
-  "spacing": 10,
+  "margin-top": 2,
+  "margin-bottom": 2,
+  "margin-left": 16,
+  "margin-right": 16,
+  "height": 24,
+  "spacing": 18,
   "modules-left": [
     "custom/launcher",
-    "hyprland/workspaces"
+    "hyprland/workspaces",
+    "hyprland/window"
   ],
   "modules-center": [
-    "group/date-time"
+    "group/date-time",
   ],
   "modules-right": [
-    "group/system",
-    "group/pw",
-    "group/network-bluetooth-audio",
+    "cpu",
+    "memory",
+    "battery",
+    "power-profiles-daemon",
+    "network",
+    "bluetooth",
+    "pulseaudio",
     "tray",
     "custom/power"
   ],
@@ -34,16 +39,19 @@
     "active-only": false,
     "all-outputs": false,
     "format": "{icon}",
-    "show-special": true,
-    "format-icons": {
-      "music": ""
-    }
+    "on-click": "activate",
+    "on-click-right": "deactivate",
+    "overview-label": ""
+  },
+  "hyprland/window": {
+    "format": "",
+    "icon": true,
   },
   "tray": {
-    "spacing": 10
+    "spacing": 12,
   },
   "clock#date": {
-    "format": "{:%a, %d/%m/%y}",
+    "format": " {:%a, %d/%m/%y}",
     "timezone": "Asia/Ho_Chi_Minh",
     "format-alt": "{calendar}",
     "tooltip-format": "{calendar}"
@@ -60,7 +68,7 @@
     ]
   },
   "cpu": {
-    "format": " {usage}%  ",
+    "format": " {usage}%",
     "tooltip": false,
     "states": {
       "warning": 70,
@@ -75,27 +83,13 @@
       "critical": 95,
     }
   },
-  "group/system": {
-    "orientation": "horizontal",
-    "modules": [
-      "cpu",
-      "memory"
-    ]
-  },
-  "group/pw": {
-    "orientation": "horizontal",
-    "modules": [
-      "battery",
-      "power-profiles-daemon"
-    ]
-  },
   "battery": {
     "states": {
       "good": 100,
       "warning": 25,
       "critical": 10
     },
-    "format": "{icon} {capacity}% ",
+    "format": "{icon} {capacity}%",
     "format-full": "{icon} {capacity}%",
     "format-charging": " {capacity}%",
     "format-plugged": " {capacity}%",
@@ -120,14 +114,6 @@
       "power-saver": ""
     }
   },
-  "group/network-bluetooth-audio": {
-    "orientation": "horizontal",
-    "modules": [
-      "network",
-      "bluetooth",
-      "pulseaudio"
-    ]
-  },
   "bluetooth": {
     "format": "{icon}",
     "format-icons": {
@@ -138,7 +124,7 @@
     },
     "tooltip-format-connected": "{num_connections} connected\n\n{device_enumerate}",
     "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_battery_percentage}%",
-    "on-click": "~/.config/hypr/scripts/launch_bluetui.sh"
+    "on-click": "~/.config/scripts/launch_bluetui.sh"
   },
   "network": {
     "interface": "wlan0",
@@ -148,7 +134,7 @@
     "format-linked": "󱚸",
     "format-disconnected": "󱛅",
     "format-disabled": "󰖪",
-    "on-click": "~/.config/hypr/scripts/launch_wifitui.sh"
+    "on-click": "~/.config/scripts/launch_impala.sh"
   },
   "pulseaudio": {
     "format": "{icon}",
@@ -166,7 +152,7 @@
         ""
       ]
     },
-    "on-click": "~/.config/hypr/scripts/launch_wiremix.sh"
+    "on-click": "~/.config/scripts/launch_wiremix.sh"
   },
   "custom/power": {
     "icon-size": 21,

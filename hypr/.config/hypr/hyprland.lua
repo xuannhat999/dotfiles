@@ -44,6 +44,7 @@ local fileManager = "yazi"
 local launcher = "pkill rofi || rofi -show drun"
 local browser = "brave-origin"
 local powermenu = "pkill rofi ||  ~/.config/rofi/powermenu.sh"
+local dbClient = "dbx"
 
 -------------------
 ---- AUTOSTART ----
@@ -68,7 +69,6 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("LIBVA_DRIVER_NAME", "iHD")
 hl.env("XCURSOR_THEME", "Bibata_Cursor-main")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
-hl.env("HYPRSHOT_DIR", "Pictures/Screenshots")
 hl.env("EDITOR", "nvim")
 hl.env("SUDO_EDITOR", "nvim")
 hl.env("GTK_THEME", "catppuccin-mocha-mauve-standard+default")
@@ -117,8 +117,8 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 6,
-		rounding_power = 5,
+		rounding = 4,
+		rounding_power = 3,
 
 		-- Change transparency of focused and unfocused windows
 		active_opacity = 1.0,
@@ -154,15 +154,22 @@ hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 -- Default springs
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
 
-hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "default" })
-hl.animation({ leaf = "border", enabled = true, speed = 2, bezier = "easeOutQuint" })
-hl.animation({ leaf = "windows", enabled = true, speed = 2, spring = "easy", style = "popin 80%" })
-hl.animation({ leaf = "fade", enabled = true, speed = 2, bezier = "easeOutQuint" })
-hl.animation({ leaf = "layers", enabled = true, speed = 2, bezier = "easeOutQuint" })
-hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 2, bezier = "easeOutQuint" })
-hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 2, bezier = "easeOutQuint" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1, bezier = "almostLinear", style = "slidefade" })
-hl.animation({ leaf = "zoomFactor", enabled = true, speed = 2, bezier = "quick" })
+-- Mango-like motion: 180ms (speed 1.8), zoom/popin on open and close
+hl.animation({ leaf = "global", enabled = true, speed = 1.8, bezier = "default" })
+hl.animation({ leaf = "border", enabled = true, speed = 1.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "windows", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "popin 80%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "popin 80%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "popin 90%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 1.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "fade", enabled = true, speed = 1.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "layers", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 1.8, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.8, bezier = "easeOutQuint" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 1.8, bezier = "almostLinear", style = "slidefade" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.8, bezier = "almostLinear", style = "slidefade" })
+hl.animation({ leaf = "zoomFactor", enabled = true, speed = 1.8, bezier = "quick" })
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({
@@ -182,6 +189,8 @@ hl.config({
 hl.config({
 	scrolling = {
 		fullscreen_on_one_column = true,
+		column_width = 0.5,
+		explicit_column_widths = "0.5, 1.0",
 	},
 })
 
@@ -225,11 +234,11 @@ hl.gesture({
 	direction = "horizontal",
 	action = "workspace",
 })
+
 hl.gesture({
-	fingers = 3,
+	fingers = 4,
 	direction = "horizontal",
 	action = "scroll_move",
-	mods = "SUPER",
 })
 
 -- Example per-device config
@@ -247,35 +256,46 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 local secondMod = "SUPER + SHIFT"
 local thirdMod = "SUPER + CTRL"
 
+-- Reload config (Mango: SUPER+SHIFT+R)
+hl.bind(secondMod .. " + R", hl.dsp.reload_config())
+
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + return", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(terminal .. " bash -c -l " .. fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(secondMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/scripts/powermode_switch.sh"))
 -- hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(terminal .. " bash -c -l nvim"))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(dbClient))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal .. " bash -c -l btop"))
 
 -- Menu ( Rofi )
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(launcher))
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(powermenu))
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("~/.config/scripts/launch-rofi-images.sh"))
+-- hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("~/.config/rofi/displaymenu.sh"))
 
 -- Wifi / Bluetooth / Audio
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/scripts/launch_impala.sh"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("~/.config/scripts/launch_wiremix.sh"))
 hl.bind(mainMod .. " + X", hl.dsp.exec_cmd("~/.config/scripts/launch_bluetui.sh"))
 
--- Screen Capture ( Hyprshot )
+-- Screen Capture (grim + slurp + wl-copy)
 hl.bind(
 	"PRINT",
-	hl.dsp.exec_cmd("TZ='Asia/Ho_Chi_Minh' hyprshot -m output -m active -f $(date +%Y-%m-%d_%H:%m:%S).png")
+	hl.dsp.exec_cmd(
+		'f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && grim -c "$f" && wl-copy < "$f" && notify-send "Screen captured & copied !"'
+	)
 )
 hl.bind(
 	secondMod .. " + X",
-	hl.dsp.exec_cmd("TZ='Asia/Ho_Chi_Minh' hyprshot -m region -f $(date +%Y-%m-%d_%H:%m:%S).png")
+	hl.dsp.exec_cmd(
+		'g=$(slurp -d) && [ -n "$g" ] && f=~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png && grim -g "$g" "$f" && wl-copy < "$f" && notify-send "Region captured & copied !"'
+	)
 )
+hl.bind(secondMod .. " + C", hl.dsp.exec_cmd("hyprpicker -u 72 -n -a"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -288,31 +308,16 @@ hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + J", hl.dsp.focus({ direction = "down" }))
 hl.bind(mainMod .. " + K", hl.dsp.focus({ direction = "up" }))
 
--- Column  (Scrolling layout)
--- Swap Column
-hl.bind(mainMod .. " + period", hl.dsp.layout("swapcol r"))
-hl.bind(mainMod .. " + comma", hl.dsp.layout("swapcol l"))
--- Resize Column
-hl.bind(thirdMod .. " + H", hl.dsp.layout("colresize -0.1"))
-hl.bind(thirdMod .. " + L", hl.dsp.layout("colresize +0.1"))
--- Toggle consume
-hl.bind(thirdMod .. " + period", hl.dsp.layout("consume_or_expel next"))
-hl.bind(thirdMod .. " + comma", hl.dsp.layout("consume_or_expel prev"))
--- Toggle fit
-hl.bind(mainMod .. " + F", function()
-	local win = hl.get_active_window()
-	if not win then
-		return
-	end
-	if tonumber(win.size.x) > 1800 then
-		hl.dispatch(hl.dsp.layout("colresize 0.5"))
-	else
-		hl.dispatch(hl.dsp.layout("fit active"))
-	end
-end)
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
-for i = 1, 10 do
+-- Swap window with neighbor (Mango: SUPER+CTRL+h/l)
+hl.bind(thirdMod .. " + H", hl.dsp.window.swap({ direction = "left" }))
+hl.bind(thirdMod .. " + L", hl.dsp.window.swap({ direction = "right" }))
+hl.bind(thirdMod .. " + Left", hl.dsp.window.swap({ direction = "left" }))
+hl.bind(thirdMod .. " + Right", hl.dsp.window.swap({ direction = "right" }))
+-- Cycle column width preset (Mango: switch_proportion_preset)
+hl.bind(mainMod .. " + F", hl.dsp.layout("colresize +conf"))
+-- Switch workspaces with mainMod + [1-5]
+-- Move active window to a workspace with mainMod + SHIFT + [1-5]
+for i = 1, 5 do
 	local key = i % 10 -- 10 maps to key 0
 	hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
 	hl.bind(secondMod .. " + " .. key, hl.dsp.window.move({ workspace = i }))
@@ -320,49 +325,22 @@ end
 
 hl.bind(secondMod .. " + H", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(secondMod .. " + L", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(secondMod .. " + Left", hl.dsp.focus({ workspace = "e-1" }))
+hl.bind(secondMod .. " + Right", hl.dsp.focus({ workspace = "e+1" }))
 
--- Example special workspace
-hl.bind(mainMod .. " + M", hl.dsp.workspace.toggle_special("music"))
-hl.bind(mainMod .. " + Y", function()
-	hl.dispatch(hl.dsp.workspace.toggle_special("music"))
-	local windows = hl.get_windows()
-	local found = false
-	for _, win in ipairs(windows) do
-		-- Kiểm tra class có đúng là gytm không
-		if win.class == "gytm" then
-			found = true
-			break
-		end
-	end
-	if not found then
-		hl.dispatch(hl.dsp.exec_cmd(terminal .. " --class gytm bash -c -l gytm"))
-	end
-end)
-
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
-
--- Move/resize windows with mainMod + LMB/RMB and dragging
+-- Move windows with mainMod + LMB and dragging (Mango mousebind)
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
-hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
--- Laptop multimedia keys for volume and LCD brightness
--- Volume UP
+-- Mango: ALT+Tab toggles overview; hyprexpo is not installed, so cycle windows instead
+hl.bind("ALT + Tab", hl.dsp.window.cycle_next())
+
+-- Lid switch: lock then suspend (inhibit logind handle-lid-switch to avoid double handling)
+hl.bind("switch:on:Lid Switch", hl.dsp.exec_cmd("swaylock & systemctl suspend"), { locked = true })
+
+-- Volume (Mango: SUPER+F1/F2/F3)
 hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && ~/.config/scripts/audio.sh"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	mainMod .. " + F3",
-	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && ~/.config/scripts/audio.sh"),
-	{ locked = true, repeating = true }
-)
--- Volume DOWN
-hl.bind(
-	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && ~/.config/scripts/audio.sh"),
+	mainMod .. " + F1",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && ~/.config/scripts/audio.sh"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
@@ -370,52 +348,21 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%- && ~/.config/scripts/audio.sh"),
 	{ locked = true, repeating = true }
 )
-
--- Mute AUDIO
 hl.bind(
-	"XF86AudioMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && ~/.config/scripts/audio.sh"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	mainMod .. " + F1",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle && ~/.config/scripts/audio.sh"),
+	mainMod .. " + F3",
+	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ && ~/.config/scripts/audio.sh"),
 	{ locked = true, repeating = true }
 )
 
--- Mute MIC
+-- Brightness (Mango: SUPER+F9/F10)
 hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	mainMod .. " + F5",
-	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
-)
-
--- Brightness DOWN
-hl.bind(
-	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd("brightnessctl set 5%+ && ~/.config/scripts/screen_brightness.sh"),
+	mainMod .. " + F9",
+	hl.dsp.exec_cmd("brightnessctl set 5%- && ~/.config/scripts/screen_brightness.sh"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	mainMod .. " + F10",
 	hl.dsp.exec_cmd("brightnessctl set 5%+ && ~/.config/scripts/screen_brightness.sh"),
-	{ locked = true, repeating = true }
-)
-
--- Brightess UP
-hl.bind(
-	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd("brightnessctl set 5%- && ~/.config/scripts/screen_brightness.sh"),
-	{ locked = true, repeating = true }
-)
-hl.bind(
-	mainMod .. " + F9",
-	hl.dsp.exec_cmd("brightnessctl set 5%- && ~/.config/scripts/screen_brightness.sh"),
 	{ locked = true, repeating = true }
 )
 

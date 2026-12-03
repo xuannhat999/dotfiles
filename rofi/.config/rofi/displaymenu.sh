@@ -7,7 +7,7 @@ LAPTOP_W=1920 # chiều rộng màn laptop, dùng để xếp vị trí màn ngo
 mapfile -t EXTS < <(wlr-randr | awk '/^[^[:space:]]/ {print $1}' | grep -v '^eDP-')
 
 if [ "${#EXTS[@]}" -eq 0 ]; then
-  notify-send "Màn hình" "Không tìm thấy màn hình ngoài nào đang kết nối"
+  notify-send "Monitors" "No monitor connecting found"
   exit 1
 fi
 
