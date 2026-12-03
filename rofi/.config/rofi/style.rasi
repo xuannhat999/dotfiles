@@ -46,13 +46,7 @@ listview {
     dynamic:          true;
     scrollbar:        true;
 }
-scrollbar {
-    width:            5px;
-    border:           0;
-    handle-width:     5px;
-    handle-color:     @fg-col; /* Dùng màu tím Lavender của bạn */
-    background-color: transparent;
-}
+
 element {
     padding:          8px;
     border-radius:    10px;
