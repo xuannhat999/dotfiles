@@ -6,13 +6,25 @@
 # Copy yanked files to the system clipboard
 [[mgr.prepend_keymap]]
 on = "y"
-run = ["yank", 'plugin clipboard -- --action=copy']
-
-# # Paste files from the system clipboard into the current directory
+run = [
+  'shell -- for path in %s; do echo "file://$path"; done | wl-copy -t text/uri-list',
+  "yank",
+]
 [[mgr.prepend_keymap]]
-on = "<C-p>"
-run = ['plugin clipboard -- --action=paste']
+on = "p"
+run = [
+  '''shell --
+  types=$(wl-paste --list-types)
+  if echo "$types" | grep -q "text/uri-list"; then
+    wl-paste -t text/uri-list | sed -e 's|^file://||' -e 's/\r$//' | python3 -c 'import sys, urllib.parse; [print(urllib.parse.unquote(l.strip())) for l in sys.stdin if l.strip()]' | xargs -d '\n' -I {} cp -rn "{}" .
+  elif echo "$types" | grep -q "image/png"; then
+    wl-paste -t image/png > "clipboard_$(date +%Y%m%d_%H%M%S).png"
+  fi
+''',
+  "paste",
+]
 
+desc = "Paste files or image from system clipboard"
 [[mgr.prepend_keymap]]
 on = "b"
 run = "plugin recycle-bin"
