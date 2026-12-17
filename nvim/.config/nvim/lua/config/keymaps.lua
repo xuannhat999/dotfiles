@@ -16,6 +16,15 @@ vim.keymap.set("n", "U", "g+", { desc = "Redo (time travel forward)" })
 vim.keymap.set({ "n", "x" }, "c", '"_c')
 vim.keymap.set("n", "C", '"_C')
 
+-- Toggle spell check with F11 in normal and insert mode
+vim.keymap.set({ "n", "i" }, "<F11>", ":set spell!<CR>")
+
+-- Multicursor
+vim.keymap.set("n", "<C-l>", function()
+  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- Open Lazy/LazyExtras
 vim.keymap.set("n", "<leader>ll", "<cmd>Lazy<cr>", { desc = "Lazy" })
 vim.keymap.set("n", "<leader>le", "<cmd>LazyExtras<cr>", { desc = "LazyExtras" })
