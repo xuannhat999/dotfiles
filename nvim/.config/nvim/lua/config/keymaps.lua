@@ -20,7 +20,7 @@ vim.keymap.set("n", "C", '"_C')
 vim.keymap.set({ "n", "i" }, "<F11>", ":set spell!<CR>")
 
 -- Multicursor
-vim.keymap.set("n", "<C-l>", function()
+vim.keymap.set("n", "<leader>mc", function()
   local ns = vim.api.nvim_create_namespace("nvim.multicursor")
   vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
 end, { desc = "Clear multicursors" })
@@ -29,6 +29,9 @@ end, { desc = "Clear multicursors" })
 vim.keymap.set("n", "<leader>ll", "<cmd>Lazy<cr>", { desc = "Lazy" })
 vim.keymap.set("n", "<leader>le", "<cmd>LazyExtras<cr>", { desc = "LazyExtras" })
 vim.keymap.set("n", "<leader>lm", "<cmd>Mason<cr>", { desc = "Mason" })
+
+vim.keymap.set({ "n", "v", "o" }, "gh", "^", { desc = "Go to start of line" })
+vim.keymap.set({ "n", "v", "o" }, "gl", "$", { desc = "Go to end of line" })
 
 -- Markdown Preview
 vim.keymap.set("n", "<leader>mp", "<cmd>MarkdownPreview<cr>", { desc = "MarkdownPreview" })
